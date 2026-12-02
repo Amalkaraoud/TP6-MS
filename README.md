@@ -389,10 +389,6 @@ Côté client Java, le stub bloquant renverrait un `Iterator<CalculReponse>` par
 **12.** Au TP4 (OpenFeign) : passerelle → historique-service en HTTP/JSON, puis historique-service → calcul-service en HTTP (GET `/calcul/{operateur}`, réponse texte) avec choix de l'instance par LoadBalancer. Dans ce TP : le segment historique-service → calcul-service est passé en gRPC (Protobuf sur HTTP/2) avec choix de l'instance par `CalculGrpcClient`. Les segments Swagger UI → passerelle et passerelle → historique-service restent en HTTP/JSON et sont visibles du client ; le segment gRPC reste interne.
 
 
-Les quatre derniers commits datent de ce TP. L'adresse e-mail des auteurs a été normalisée dans l'archive après les tests, sans changer le contenu des fichiers : les identifiants de commit diffèrent donc de ceux relevés pendant les tests (par exemple `5c36af2` pour le dernier, cité dans la partie E.2 ; c'est `01fff4e` dans l'archive).
-
-L'historique du projet `calculatrice-spring-cloud` est celui de ce dépôt (`git log --oneline`).
-
 ## 12. Écarts et limites
 
 - `CalculGrpcService` et `CalculGrpcConfig` sont dans le paquetage `com.exemple.calcul.rpc`, comme le demande l'énoncé (étape C.1) ; le paquetage `com.exemple.calcul.grpc` est réservé au code généré et `Calculatrice` reste dans `com.exemple.calcul.service`.

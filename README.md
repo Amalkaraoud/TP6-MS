@@ -69,7 +69,7 @@ mvn clean compile
 
 Cette commande unique construit les six projets du réacteur et lance `protoc` dans les deux modules qui ont un `calcul.proto` (captures 1 et 2).
 
-Lancement sans IntelliJ (réponse à la question de synthèse 10). Ces commandes n'ont pas été exécutées en ligne de commande pour ce rendu (voir section 12) ; seul le cycle de vie Maven équivalent l'a été, depuis IntelliJ :
+Lancement sans IntelliJ (réponse à la question de synthèse 10). Ces commandes ont été exécutées en ligne de commande lors de la revalidation de la section 14 (JDK 21, Linux, dépôt de configuration désigné par la variable `CONFIG_REPO_URI`) :
 
 ```
 mvn clean package -DskipTests
@@ -382,7 +382,7 @@ Côté client Java, le stub bloquant renverrait un `Iterator<CalculReponse>` par
 
 **9.** Côté serveur, `CalculGrpc.CalculImplBase` (classe abstraite que `CalculGrpcService` étend) ; côté client, `CalculGrpc.CalculBlockingStub` (obtenu par `CalculGrpc.newBlockingStub(canal)`). Les deux sont des classes internes de `CalculGrpc`, générée par `protoc-gen-grpc-java` à partir du fichier `calcul.proto`, dans chaque module qui a une copie du fichier.
 
-**10.** Voir la section 4 : un `mvn clean package -DskipTests` à la racine construit les six modules et lance `protoc` dans les deux modules qui ont un `.proto` ; puis un `java -jar` par programme, dans l'ordre eureka, config, calcul (8081 puis 8083 avec `--server.port=8083 --spring.grpc.server.port=9093`), historique, gateway. Ces commandes n'ont pas été exécutées en ligne de commande pour ce rendu (voir la section 12).
+**10.** Voir la section 4 : un `mvn clean package -DskipTests` à la racine construit les six modules et lance `protoc` dans les deux modules qui ont un `.proto` ; puis un `java -jar` par programme, dans l'ordre eureka, config, calcul (8081 puis 8083 avec `--server.port=8083 --spring.grpc.server.port=9093`), historique, gateway. Ces commandes ont été exécutées lors de la revalidation (section 14).
 
 **11.** Sans TLS, les messages circulent en clair : le trafic peut être lu ou modifié sur le réseau ; correction : TLS (Spring gRPC, configuration des canaux et du serveur avec certificats, mTLS). Sans authentification, n'importe quel client qui atteint le port peut appeler le service ; correction : authentification par jeton (intercepteur gRPC, Spring Security avec JWT ou mTLS). Avec la réflexion activée, le service décrit toute son interface à un attaquant ; correction : la désactiver en production (retirer `grpc-services` ou désactiver le service de réflexion par propriété).
 
@@ -394,7 +394,7 @@ Côté client Java, le stub bloquant renverrait un `Iterator<CalculReponse>` par
 - `CalculGrpcService` et `CalculGrpcConfig` sont dans le paquetage `com.exemple.calcul.rpc`, comme le demande l'énoncé (étape C.1) ; le paquetage `com.exemple.calcul.grpc` est réservé au code généré et `Calculatrice` reste dans `com.exemple.calcul.service`.
 - Le tour de rôle trie les instances par hôte et port. Sans ce tri, l'ordre de la liste reçue de l'annuaire n'est pas garanti stable, et deux appels consécutifs pouvaient viser la même instance (constaté après un redémarrage d'historique-service, avant l'ajout du tri). Avec le tri, l'alternance est stricte dès le premier appel (capture 13).
 - D.5 : après l'arrêt d'une instance, une requête sur deux échoue en 503 tant que l'annuaire la propose encore. Ce comportement n'est pas corrigé : la question D.4 demande d'en proposer les remèdes, pas de les implémenter.
-- Les commandes `java -jar` de la section 4 n'ont pas été exécutées. Le cycle de vie Maven `package` a été lancé depuis IntelliJ et produit les jars, mais tous les tests ont été faits avec les configurations d'exécution d'IntelliJ.
+- Les commandes `java -jar` de la section 4 ont été exécutées lors de la revalidation (section 14) ; les captures 1 à 24, elles, ont été prises avec les configurations d'exécution d'IntelliJ.
 - Le client Java n'utilise pas la méthode `Table` (E.3) : elle a été testée uniquement avec Postman.
 
 ## 13. Versionnement
@@ -414,3 +414,24 @@ de5f098 Configuration initiale de la calculatrice
 Les quatre derniers commits datent de ce TP. L'adresse e-mail des auteurs a été normalisée dans l'archive après les tests, sans changer le contenu des fichiers : les identifiants de commit diffèrent donc de ceux relevés pendant les tests (par exemple `5c36af2` pour le dernier, cité dans la partie E.2 ; c'est `01fff4e` dans l'archive).
 
 L'historique du projet `calculatrice-spring-cloud` est celui de ce dépôt (`git log --oneline`).
+
+## 14. Revalidation depuis le dépôt publié
+
+Le contenu de `main` a été cloné dans un dossier vide, puis reconstruit et exécuté en ligne de commande (JDK 21.0.13, Maven 3.9.11, Linux ; dépôt de configuration obtenu en décompressant `calculatrice-config-repo.zip`, désigné par `CONFIG_REPO_URI=file:///tmp/cfg/calculatrice-config-repo`). Aucun fichier du projet n'a eu besoin d'être modifié.
+
+| Vérification | Commande ou action | Résultat observé |
+|---|---|---|
+| Construction (B.3) | `mvn -B clean package -DskipTests` à la racine | `BUILD SUCCESS`, `protoc` exécuté dans `calcul-service` et `historique-service`, cinq jars produits |
+| Tests automatisés | `mvn -B test` | trois tests, 0 échec, `BUILD SUCCESS` |
+| Démarrage (C.4) | `java -jar` dans l'ordre de la section 4 | `Tomcat started on port 8081` et `gRPC Server started, listening on address: [/0.0.0.0:9091]` ; idem 8083 / 9093 |
+| Métadonnées Eureka (C.3) | `GET :8761/eureka/apps/CALCUL-SERVICE` | `<grpc.port>9091</grpc.port>` et `<grpc.port>9093</grpc.port>` ; quatre applications enregistrées |
+| Tableau C.5 (sept requêtes gRPC directes) | client gRPC Python généré depuis `calcul.proto` | 1 à 3 : `OK` (10 / port 8081, 42 / port 8083, 3.5) ; 4, 5, 6 : `INVALID_ARGUMENT` (« Erreur : Division par 0 impossible », « Erreur : Operateur inconnu : racine », « Erreur : operande hors limite (max 2000) ») ; 7 : `OK`, résultat 0 |
+| Tableau D.4 (huit requêtes sur historique-service) | `POST` / `GET` / `PUT` sur `:8082/operations` | 201, 201, 201, 400, 400, 400, 200 (trois opérations), 200 (`PUT` recalcule : 13.0) |
+| D.1, alternance | six `POST` identiques | six lignes `gRPC -> …`, 9091 puis 9093 en alternance stricte, deux canaux |
+| E.1, passerelle | `POST :8888/historique-service/operations`, `GET :8888/calcul-service/calcul/somme?a=2&b=3` | 201 (résultat 6.0) ; 200 (5) ; quatre routes dynamiques |
+| E.2, limite 500 | commit dans le dépôt, `POST /actuator/refresh` sur 8081 seule | 9091 : `INVALID_ARGUMENT` (max 500) ; 9093 : `OK` ; `POST /operations` : 201 / 400 en alternance ; après refresh de 8083 : 400 à chaque fois |
+| E.3, flux `Table` | `Table` avec `{"operateur":"produit","a":7,"b":10}` sur 9091 | dix réponses espacées de 0,5 s (7 × 1 à 7 × 10), puis statut `OK` |
+| D.5, arrêt de 8083 | arrêt du processus, quatre `POST`, 45 s d'attente, quatre `POST` | 503 / 201 / 503 / 201, puis 201 ×4 ; une seule instance restante dans Eureka |
+| Base du TP7 | `GET /calcul/config`, `GET /operations/config` après retour à l'état par défaut | profil `default`, `maxOperande` 2000, `maxOperations` 50 (aussi via la passerelle) |
+
+Observation sur l'environnement de test : historique-service a répondu 503 (`gRPC INTERNAL`) tant que la JVM héritait d'un proxy HTTP système, car gRPC Java l'applique à l'adresse IP annoncée par Eureka. Il n'y a rien à corriger dans le projet ; sur un poste sans proxy de ce type (cas des tests IntelliJ), l'appel passe directement.

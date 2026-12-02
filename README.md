@@ -392,3 +392,29 @@ Côté client Java, le stub bloquant renverrait un `Iterator<CalculReponse>` par
 Les quatre derniers commits datent de ce TP. L'adresse e-mail des auteurs a été normalisée dans l'archive après les tests, sans changer le contenu des fichiers : les identifiants de commit diffèrent donc de ceux relevés pendant les tests (par exemple `5c36af2` pour le dernier, cité dans la partie E.2 ; c'est `01fff4e` dans l'archive).
 
 L'historique du projet `calculatrice-spring-cloud` est celui de ce dépôt (`git log --oneline`).
+
+## 12. Écarts et limites
+
+- `CalculGrpcService` et `CalculGrpcConfig` sont dans le paquetage `com.exemple.calcul.rpc`, comme le demande l'énoncé (étape C.1) ; le paquetage `com.exemple.calcul.grpc` est réservé au code généré et `Calculatrice` reste dans `com.exemple.calcul.service`.
+- Le tour de rôle trie les instances par hôte et port. Sans ce tri, l'ordre de la liste reçue de l'annuaire n'est pas garanti stable, et deux appels consécutifs pouvaient viser la même instance (constaté après un redémarrage d'historique-service, avant l'ajout du tri). Avec le tri, l'alternance est stricte dès le premier appel (capture 13).
+- D.5 : après l'arrêt d'une instance, une requête sur deux échoue en 503 tant que l'annuaire la propose encore. Ce comportement n'est pas corrigé : la question D.4 demande d'en proposer les remèdes, pas de les implémenter.
+- Les commandes `java -jar` de la section 4 n'ont pas été exécutées. Le cycle de vie Maven `package` a été lancé depuis IntelliJ et produit les jars, mais tous les tests ont été faits avec les configurations d'exécution d'IntelliJ.
+- Le client Java n'utilise pas la méthode `Table` (E.3) : elle a été testée uniquement avec Postman.
+
+## 13. Versionnement
+
+Dépôt de configuration `calculatrice-config-repo` (archive `calculatrice-config-repo.zip`, qui contient son dossier `.git`), sortie de `git log --oneline` :
+
+```
+01fff4e E.2 : restaure calcul.max-operande a 2000 (configuration par defaut)
+07e0daa E.2 : abaisse calcul.max-operande a 500 (configuration centralisee)
+9da65e3 Configuration par defaut : limite historique a 50 operations, nom d'equipe restaure
+7ac95e6 Ajout de la configuration gRPC de calcul-service (calcul.max-operande=2000, metadonnee Eureka grpc.port)
+6d20c31 Limite d'historique-service abaissee a 2, nom d'equipe modifie
+1a9ebcc Limite de calcul-service relevee a 2000
+de5f098 Configuration initiale de la calculatrice
+```
+
+Les quatre derniers commits datent de ce TP. L'adresse e-mail des auteurs a été normalisée dans l'archive après les tests, sans changer le contenu des fichiers : les identifiants de commit diffèrent donc de ceux relevés pendant les tests (par exemple `5c36af2` pour le dernier, cité dans la partie E.2 ; c'est `01fff4e` dans l'archive).
+
+L'historique du projet `calculatrice-spring-cloud` est celui de ce dépôt (`git log --oneline`).

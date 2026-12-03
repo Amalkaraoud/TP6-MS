@@ -91,7 +91,7 @@ Résultats attendus, vérifiés sur ce dépôt (compilation `BUILD SUCCESS`, `mv
 | 7 | :9091 | `somme` sans `a` ni `b` | 0 OK | 0 (valeurs par défaut de proto3) |
 
 ![Réflexion](screenshots/tp6-08-postman-reflexion.jpg)
-*Postman liste `calcul.Calcul` et `grpc.health.v1.Health` par réflexion.*
+*Postman liste `calcul.Calcul` et `grpc.health.v1.Health` par réflexion. Même résultat rejoué par un client de réflexion v1 sur le build final : [`logs/reflexion-grpc.txt`](logs/reflexion-grpc.txt) (`Calculer` unaire, `Table` en flux, santé `SERVING`).*
 
 ![Requête 1](screenshots/tp6-09-calculer-9091.jpg)
 *Requête 1 : `0 OK`, `resultat: 10`, `port: 8081`.*

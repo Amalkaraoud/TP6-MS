@@ -72,7 +72,7 @@
 
 **9.** Côté serveur, `CalculGrpc.CalculImplBase` (classe abstraite que `CalculGrpcService` étend) ; côté client, `CalculGrpc.CalculBlockingStub` (obtenu par `CalculGrpc.newBlockingStub(canal)`). Les deux sont des classes internes de `CalculGrpc`, générée par `protoc-gen-grpc-java` à partir du fichier `calcul.proto`, dans chaque module qui a une copie du fichier.
 
-**10.** Voir la section 4 : un `mvn clean package -DskipTests` à la racine construit les six modules et lance `protoc` dans les deux modules qui ont un `.proto` ; puis un `java -jar` par programme, dans l'ordre eureka, config, calcul (8081 puis 8083 avec `--server.port=8083 --spring.grpc.server.port=9093`), historique, gateway. Ces commandes ont été exécutées lors de la revalidation (section 14).
+**10.** Voir « Démarrage rapide » du README : un `mvn clean package -DskipTests` à la racine construit les six modules et lance `protoc` dans les deux modules qui ont un `.proto` ; puis un `java -jar` par programme, dans l'ordre eureka, config, calcul (8081 puis 8083 avec `--server.port=8083 --spring.grpc.server.port=9093`), historique, gateway. Ces commandes ont été exécutées lors de la revalidation (section 14).
 
 **11.** Sans TLS, les messages circulent en clair : le trafic peut être lu ou modifié sur le réseau ; correction : TLS (Spring gRPC, configuration des canaux et du serveur avec certificats, mTLS). Sans authentification, n'importe quel client qui atteint le port peut appeler le service ; correction : authentification par jeton (intercepteur gRPC, Spring Security avec JWT ou mTLS). Avec la réflexion activée, le service décrit toute son interface à un attaquant ; correction : la désactiver en production (retirer `grpc-services` ou désactiver le service de réflexion par propriété).
 

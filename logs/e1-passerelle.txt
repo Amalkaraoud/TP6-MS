@@ -1,0 +1,22 @@
+# E.1 rejoué sur le build final de la branche audit-corrections (via la passerelle :8888)
+## 1 POST /historique-service/operations
+HTTP/1.1 201 Created
+Location: http://192.0.2.2:8082/operations/1
+{"id":1,"operateur":"soustraction","a":10,"b":4,"resultat":6.0}
+## 2 GET /calcul-service/calcul/somme?a=2&b=3
+5 [HTTP 200]
+## 3 GET /historique-service/operations
+[{"id":1,"operateur":"soustraction","a":10,"b":4,"resultat":6.0}]
+[HTTP 200]
+## 4 GET /actuator/gateway/routes
+4 routes: ['ReactiveCompositeDiscoveryClient_CALCUL-SERVICE', 'ReactiveCompositeDiscoveryClient_CONFIG-SERVICE', 'ReactiveCompositeDiscoveryClient_GATEWAY-SERVICE', 'ReactiveCompositeDiscoveryClient_HISTORIQUE-SERVICE']
+mentionne 909x : True
+[HTTP200]
+## traces (console de l'instance qui a calculé)
+[calcul-service:8081] gRPC soustraction 10,4
+[calcul-service:8081] somme 2+3
+
+## Précision sur la ligne 4
+Aucune route ne vise un port gRPC : les URI sont lb://<SERVICE> et le trafic passe en HTTP.
+La route CALCUL-SERVICE affiche toutefois dans son champ `metadata` la valeur `grpc.port` (9093 ici), simple copie
+des métadonnées Eureka publiées par l'instance (C.3) ; la passerelle ne l'utilise pas.

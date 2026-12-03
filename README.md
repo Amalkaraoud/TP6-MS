@@ -138,6 +138,15 @@ Résultats attendus, vérifiés sur ce dépôt (compilation `BUILD SUCCESS`, `mv
 
 ### E — Passerelle et dépôt de configuration
 
+**E.1 — requêtes par la passerelle** (rejouées sur le build final, journal : [`logs/e1-passerelle.txt`](logs/e1-passerelle.txt))
+
+| N° | Requête (préfixe `http://localhost:8888`) | Statut | Corps obtenu | Qui a travaillé |
+|---|---|---|---|---|
+| 1 | `POST /historique-service/operations` `{"operateur":"soustraction","a":10,"b":4}` | 201 | `{"id":1,…,"resultat":6.0}` | passerelle → historique → gRPC → instance 8081 (trace `gRPC soustraction 10,4`) |
+| 2 | `GET /calcul-service/calcul/somme?a=2&b=3` | 200 | `5` | passerelle → calcul-service en REST (trace `somme 2+3`, sans « gRPC ») |
+| 3 | `GET /historique-service/operations` | 200 | tableau JSON des opérations enregistrées | historique-service seul |
+| 4 | `GET /actuator/gateway/routes` | 200 | quatre routes `lb://…`, une par service | la passerelle ; aucune URI ne vise un port gRPC (le champ `metadata` de CALCUL-SERVICE recopie seulement `grpc.port` d'Eureka) |
+
 ![POST via passerelle](screenshots/tp6-18-gateway-post-201.jpg)
 *`POST :8888/historique-service/operations` : `201`, le trajet interne en gRPC est invisible du client.*
 

@@ -165,18 +165,7 @@ Résultats attendus, vérifiés sur ce dépôt (compilation `BUILD SUCCESS`, `mv
 ![Console 8081](screenshots/tp6-23-e3-console-8081.jpg)
 *Console de l'instance 8081 : `gRPC table 7 x 1..10` puis les requêtes C.5 3, 5 et 7.*
 
-## Versionnement
 
-`git log --oneline` de `calculatrice-config-repo` (archive `calculatrice-config-repo.zip`) ; les quatre derniers commits sont ceux de ce TP :
-
-```
-01fff4e E.2 : restaure calcul.max-operande a 2000 (configuration par defaut)
-07e0daa E.2 : abaisse calcul.max-operande a 500 (configuration centralisee)
-9da65e3 Configuration par defaut : limite historique a 50 operations, nom d'equipe restaure
-7ac95e6 Ajout de la configuration gRPC de calcul-service (calcul.max-operande=2000, metadonnee Eureka grpc.port)
-6d20c31 Limite d'historique-service abaissee a 2, nom d'equipe modifie
-1a9ebcc Limite de calcul-service relevee a 2000
-de5f098 Configuration initiale de la calculatrice
 ```
 
 Le code généré (`target/generated-sources/protobuf`) n'est pas versionné ; `calcul.proto` est présent à l'identique dans `calcul-service` et `historique-service`.

@@ -166,6 +166,3 @@ Résultats attendus, vérifiés sur ce dépôt (compilation `BUILD SUCCESS`, `mv
 *Console de l'instance 8081 : `gRPC table 7 x 1..10` puis les requêtes C.5 3, 5 et 7.*
 
 
-```
-
-Le code généré (`target/generated-sources/protobuf`) n'est pas versionné ; `calcul.proto` est présent à l'identique dans `calcul-service` et `historique-service`.

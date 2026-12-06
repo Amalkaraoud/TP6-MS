@@ -1,3 +1,19 @@
+# TP6 · gRPC between services
+
+Graduate Java lab replacing an internal REST call with gRPC and Protocol Buffers while retaining the REST API.
+
+## Portfolio overview
+
+**Problem.** Change the internal calculation call while retaining the application’s REST entry points.
+
+**Implementation.** The history service discovers calculation instances through Eureka, reads gRPC port metadata and calls a generated blocking stub.
+
+**Evidence and scope.** The report documents local unary and streaming tests. It provides implementation evidence within the lab setup.
+
+**Coursework by Amal Karaoud** · [Full course series](https://github.com/Amalkaraoud/Architecture-Microservices)
+
+---
+
 # TP6 — Microservices « Calculatrice » avec gRPC et Protocol Buffers
 
 **Auteure : Amal Karaoud** — Master professionnel systèmes, réseaux et cloud computing, Faculté des sciences de Sfax.

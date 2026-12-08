@@ -2,6 +2,27 @@
 
 Graduate Java lab replacing an internal REST call with gRPC and Protocol Buffers while retaining the REST API.
 
+## Dépôt et architecture
+
+Dépôt GitHub de ce TP : [Amalkaraoud/TP6-MS](https://github.com/Amalkaraoud/TP6-MS) · Série complète : [dossier TP6-MS](https://github.com/Amalkaraoud/Architecture-Microservices/tree/main/TP6-MS)
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#ffffff','primaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','textColor':'#000000','clusterBkg':'#ffffff','clusterBorder':'#000000','edgeLabelBackground':'#ffffff','titleColor':'#000000'}}}%%
+flowchart TB
+    C["Client"] --> G["gateway-service :8888"]
+    G --> S
+    subgraph S["Services métier"]
+        direction LR
+        H["historique-service<br>:8082"] -->|"gRPC"| K["calcul-service<br>:8081 et :8083<br>gRPC :9091 et :9093"]
+    end
+    S -.->|"inscription"| E["eureka-service :8761<br>(annuaire)"]
+    G -.->|"recherche"| E
+    R[("Dépôt Git")] --> F["config-service :9999"]
+    F -.->|"configuration"| S
+```
+
+L'appel entre les deux services métier passe de HTTP à gRPC ; le client lit les instances dans Eureka.
+
 ## Portfolio overview
 
 **Problem.** Change the internal calculation call while retaining the application’s REST entry points.
